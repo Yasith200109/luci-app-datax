@@ -91,6 +91,9 @@ jobs:
           mkdir -p "$SDK_ROOT/package/luci-app-datax"
           cp -a Makefile root "$SDK_ROOT/package/luci-app-datax/"
           make -C "$SDK_ROOT" defconfig
+          # LuCI's lucihttp bindings need Lua and ucode development headers staged first.
+          make -C "$SDK_ROOT" package/utils/lua/compile V=s
+          make -C "$SDK_ROOT" package/utils/ucode/compile V=s
           make -C "$SDK_ROOT" package/luci-app-datax/compile V=s
       - name: Publish APK artifact
         uses: actions/upload-artifact@v4
