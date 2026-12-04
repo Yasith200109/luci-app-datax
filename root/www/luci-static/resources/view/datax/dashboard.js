@@ -154,7 +154,7 @@ return view.extend({
 			var mac = String(row[idx.mac] || '').toLowerCase();
 			var ip = String(row[idx.ip] || '');
 			return mac !== '' && mac !== '00:00:00:00:00:00' &&
-				/^192\\.168\\.1\\.\\d{1,3}$/.test(ip);
+				/^192\.168\.1\.\d{1,3}$/.test(ip);
 		});
 		lanRows.forEach(function(row) {
 			table.appendChild(E('tr', {}, [
