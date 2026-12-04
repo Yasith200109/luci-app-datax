@@ -72,12 +72,19 @@ jobs:
           echo "7aabdda8607c372cb0fd526f0eede2f680ae7d95a4758a38bbb49381e5c97621  sdk.tar.zst" | sha256sum -c -
           mkdir sdk-unpack
           tar --zstd -xf sdk.tar.zst -C sdk-unpack
-          SDK_ROOT="$(find "$PWD/sdk-unpack" -path '*/include/rules.mk' -print -quit | sed 's#/include/rules.mk$##')"
+          SDK_ROOT="$(find "$PWD/sdk-unpack" -type f -name rules.mk -not -path '*/include/*' -print -quit | sed 's#/rules.mk$##')"
           if [ -z "$SDK_ROOT" ]; then
-            echo "Could not locate SDK root (include/rules.mk missing)." >&2
+            echo "Could not locate SDK root (top-level rules.mk missing)." >&2
+            find sdk-unpack -maxdepth 3 -type f \( -name Makefile -o -name rules.mk \) -print | head -80
             exit 1
           fi
+          echo "Detected SDK root: $SDK_ROOT"
           echo "SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+      - name: Install LuCI feed packages
+        run: |
+          cd "$SDK_ROOT"
+          ./scripts/feeds update luci
+          ./scripts/feeds install -p luci luci-base
       - name: Build DataX package
         run: |
           mkdir -p "$SDK_ROOT/package/luci-app-datax"
