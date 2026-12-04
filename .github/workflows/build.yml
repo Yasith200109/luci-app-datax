@@ -87,8 +87,10 @@ jobs:
           ./scripts/feeds install -p luci luci-base
       - name: Build DataX package
         run: |
+          export TERM=xterm
           mkdir -p "$SDK_ROOT/package/luci-app-datax"
           cp -a Makefile root "$SDK_ROOT/package/luci-app-datax/"
+          make -C "$SDK_ROOT" defconfig
           make -C "$SDK_ROOT" package/luci-app-datax/compile V=s
       - name: Publish APK artifact
         uses: actions/upload-artifact@v4
