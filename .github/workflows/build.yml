@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       sdk_url:
-        description: "URL of the matching NoobWRT/OpenWrt SDK archive (optional)"
+        description: "Optional override for the matching OpenWrt SDK archive"
         required: false
         type: string
 
@@ -43,38 +43,35 @@ jobs:
       - name: Check backend shell syntax
         run: sh -n root/usr/libexec/datax
       - name: Check JavaScript syntax
-        run: |
-          node --check root/www/luci-static/resources/view/datax/dashboard.js
+        run: node --check root/www/luci-static/resources/view/datax/dashboard.js
       - name: Prepare backend executable
         run: chmod 0755 root/usr/libexec/datax
 
   build-apk:
     name: Build target APK
-    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.sdk_url != '') || vars.DATAX_SDK_URL != '' }}
     runs-on: ubuntu-latest
     needs: validate
     steps:
       - uses: actions/checkout@v4
-      - name: Select SDK URL
+      - name: Select matching SDK
         id: sdk
         env:
           INPUT_URL: ${{ inputs.sdk_url }}
-          REPO_URL: ${{ vars.DATAX_SDK_URL }}
         run: |
+          DEFAULT_URL="https://downloads.openwrt.org/releases/25.12.5/targets/qualcommax/ipq807x/openwrt-sdk-25.12.5-qualcommax-ipq807x_gcc-14.3.0_musl.Linux-x86_64.tar.zst"
           URL="$INPUT_URL"
-          if [ -z "$URL" ]; then URL="$REPO_URL"; fi
-          if [ -z "$URL" ]; then
-            echo "No SDK URL supplied" >&2
-            exit 1
-          fi
+          if [ -z "$URL" ]; then URL="$DEFAULT_URL"; fi
           echo "url=$URL" >> "$GITHUB_OUTPUT"
-      - name: Download and unpack SDK
+      - name: Install SDK archive tools
+        run: sudo apt-get update && sudo apt-get install -y zstd
+      - name: Download and verify SDK
         env:
           SDK_URL: ${{ steps.sdk.outputs.url }}
         run: |
+          curl -fL "$SDK_URL" -o sdk.tar.zst
+          echo "7aabdda8607c372cb0fd526f0eede2f680ae7d95a4758a38bbb49381e5c97621  sdk.tar.zst" | sha256sum -c -
           mkdir sdk-unpack
-          curl -fL "$SDK_URL" -o sdk.tar
-          tar -xf sdk.tar -C sdk-unpack
+          tar --zstd -xf sdk.tar.zst -C sdk-unpack
           SDK_ROOT="$(find "$PWD/sdk-unpack" -path '*/include/rules.mk' -print -quit | sed 's#/include/rules.mk$##')"
           if [ -z "$SDK_ROOT" ]; then
             echo "Could not locate SDK root (include/rules.mk missing)." >&2
