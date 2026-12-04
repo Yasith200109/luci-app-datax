@@ -1,0 +1,15 @@
+{
+	"luci-app-datax": {
+		"description": "Read-only access for the DataX LuCI dashboard",
+		"read": {
+			"ubus": {},
+			"file": {
+				"/usr/libexec/datax vnstat": [ "exec" ],
+				"/usr/libexec/datax devices": [ "exec" ],
+				"/usr/libexec/datax speed": [ "exec" ],
+				"/usr/libexec/datax interface": [ "exec" ]
+			},
+			"uci": [ "datax" ]
+		}
+	}
+}
