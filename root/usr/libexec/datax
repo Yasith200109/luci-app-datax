@@ -1,0 +1,38 @@
+#!/bin/sh
+# DataX fixed-operation backend. No arbitrary command execution.
+set -eu
+
+. /lib/functions.sh
+config_load datax
+config_get WAN_IFACE main wan_interface 'wwan0'
+
+case "$WAN_IFACE" in
+	''|*[!A-Za-z0-9_.:-]*) echo '{"error":"Invalid WAN interface"}' >&2; exit 1 ;;
+esac
+
+ACTION="${1:-}"
+case "$ACTION" in
+	interface)
+		printf '{"interface":"%s"}\n' "$WAN_IFACE"
+		;;
+	vnstat)
+		command -v vnstat >/dev/null 2>&1 || { echo '{"error":"vnstat not installed"}'; exit 1; }
+		exec vnstat --json -i "$WAN_IFACE"
+		;;
+	devices)
+		command -v nlbw >/dev/null 2>&1 || { echo '{"error":"nlbwmon not installed"}'; exit 1; }
+		exec nlbw -c json -g mac,ip
+		;;
+	speed)
+		BASE="/sys/class/net/$WAN_IFACE/statistics"
+		[ -r "$BASE/rx_bytes" ] && [ -r "$BASE/tx_bytes" ] || { echo '{"error":"Interface counters unavailable"}'; exit 1; }
+		RX="$(cat "$BASE/rx_bytes")"
+		TX="$(cat "$BASE/tx_bytes")"
+		case "$RX:$TX" in *[!0-9:]*|'':*|*: '') echo '{"error":"Invalid counters"}'; exit 1 ;; esac
+		printf '{"rx_bytes":%s,"tx_bytes":%s}\n' "$RX" "$TX"
+		;;
+	*)
+		echo '{"error":"Unsupported operation"}' >&2
+		exit 2
+		;;
+esac
