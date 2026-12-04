@@ -5,6 +5,7 @@ PKG_VERSION:=0.1.0
 PKG_RELEASE:=1
 PKG_LICENSE:=MIT
 PKG_MAINTAINER:=Yasith200109
+PKGARCH:=all
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -14,7 +15,6 @@ define Package/luci-app-datax
   SUBMENU:=3. Applications
   TITLE:=DataX - Data Usage Monitor
   DEPENDS:=+luci-base +vnstat2 +nlbwmon +ucode
-  PKGARCH:=all
 endef
 
 define Package/luci-app-datax/description
