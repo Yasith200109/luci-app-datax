@@ -1,0 +1,5 @@
+config datax 'main'
+	option wan_interface 'wwan0'
+	option quota_gb '0'
+	option quota_warning_percent '80'
+	option refresh_interval '3'
