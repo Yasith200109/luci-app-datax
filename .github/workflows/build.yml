@@ -97,6 +97,7 @@ jobs:
           mkdir -p "$SDK_ROOT/package/libs"
           cp -a openwrt-source/package/libs/libjson-c "$SDK_ROOT/package/libs/"
           cp -a openwrt-source/package/libs/zlib "$SDK_ROOT/package/libs/"
+          cp -a openwrt-source/package/libs/libmd "$SDK_ROOT/package/libs/"
       - name: Build DataX package
         run: |
           export TERM=xterm
@@ -107,6 +108,7 @@ jobs:
           make -C "$SDK_ROOT" package/libs/libjson-c/host/compile V=s
           make -C "$SDK_ROOT" package/libs/libjson-c/compile V=s
           make -C "$SDK_ROOT" package/libs/zlib/compile V=s
+          make -C "$SDK_ROOT" package/libs/libmd/compile V=s
           make -C "$SDK_ROOT" package/utils/lua/compile V=s
           make -C "$SDK_ROOT" package/utils/ucode/compile V=s
           make -C "$SDK_ROOT" package/luci-app-datax/compile V=s
