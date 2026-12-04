@@ -6,7 +6,7 @@
 			"type": "view",
 			"path": "datax/dashboard"
 		},
-		"依赖": {
+		"depends": {
 			"acl": [ "luci-app-datax" ],
 			"uci": { "datax": true }
 		}
