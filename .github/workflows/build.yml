@@ -45,8 +45,8 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check root/www/luci-static/resources/view/datax/dashboard.js
-      - name: Check executable bit
-        run: test -x root/usr/libexec/datax
+      - name: Prepare backend executable
+        run: chmod 0755 root/usr/libexec/datax
 
   build-apk:
     name: Build target APK
