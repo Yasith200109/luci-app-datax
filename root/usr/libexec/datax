@@ -28,7 +28,8 @@ case "$ACTION" in
 		[ -r "$BASE/rx_bytes" ] && [ -r "$BASE/tx_bytes" ] || { echo '{"error":"Interface counters unavailable"}'; exit 1; }
 		RX="$(cat "$BASE/rx_bytes")"
 		TX="$(cat "$BASE/tx_bytes")"
-		case "$RX:$TX" in *[!0-9:]*|'':*|*: '') echo '{"error":"Invalid counters"}'; exit 1 ;; esac
+		case "$RX" in ''|*[!0-9]*) echo '{"error":"Invalid RX counter"}'; exit 1 ;; esac
+		case "$TX" in ''|*[!0-9]*) echo '{"error":"Invalid TX counter"}'; exit 1 ;; esac
 		printf '{"rx_bytes":%s,"tx_bytes":%s}\n' "$RX" "$TX"
 		;;
 	*)
