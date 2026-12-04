@@ -2,14 +2,15 @@
 
 DataX is a lightweight LuCI application for viewing WAN traffic history and LAN device usage on OpenWrt/NoobWRT.
 
-> **Status:** early development scaffold. The package has not yet been built or tested on the target router. Do not treat it as a stable release.
+> **Status:** development build. Source validation is configured, but the package has not yet been built or installed on the target router. Do not treat it as a stable release.
 
 ## Current design
 
 - WAN totals and history: vnStat 2.x JSON interface.
 - Per-device accounting: nlbwmon CLI JSON output.
-- Live counters: Linux network-interface byte counters.
-- Router interface default: `wwan0` (configurable).
+- Live speed: RX/TX byte-counter deltas sampled by the LuCI page; cumulative counters are shown separately.
+- LAN device list: nlbwmon JSON filtered to the router's current `192.168.1.0/24` LAN; zero-MAC and modem-side records are excluded.
+- Router WAN device default: `wwan0` (configurable). On the tested router, logical interface `modem` maps to device `wwan0`.
 - LuCI menu: **Status → DataX**.
 - Read-only data collection; settings are stored in DataX's own UCI config.
 
