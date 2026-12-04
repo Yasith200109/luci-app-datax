@@ -74,8 +74,8 @@ return view.extend({
 				card(_('Monthly Download'), bytes(rx), month),
 				card(_('Monthly Upload'), bytes(tx), month),
 				card(_('Monthly Total'), bytes(rx + tx), _('vnStat WAN accounting')),
-				card(_('Live Download'), bytes(speed.rx_bytes || 0), _('Raw interface counter')),
-				card(_('Live Upload'), bytes(speed.tx_bytes || 0), _('Raw interface counter'))
+				card(_('WAN RX Counter'), bytes(speed.rx_bytes || 0), _('Raw interface counter')),
+				card(_('WAN TX Counter'), bytes(speed.tx_bytes || 0), _('Raw interface counter'))
 			]),
 			E('div', { 'class': 'datax-panel' }, [
 				E('h3', {}, _('LAN Devices')),
