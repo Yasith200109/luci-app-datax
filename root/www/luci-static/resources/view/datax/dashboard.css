@@ -1,4 +1,4 @@
-.datax { color: var(--主-fg-color, inherit); }
+.datax { color: inherit; }
 .datax-header { display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; margin-bottom:1.25rem; }
 .datax-header h2 { margin:0 0 .25rem; font-size:1.6rem; }
 .datax-header p,.datax-note { opacity:.72; margin:.25rem 0; }
