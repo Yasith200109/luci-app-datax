@@ -1,0 +1,14 @@
+{
+	"admin/status/datax": {
+		"title": "DataX",
+		"order": 90,
+		"action": {
+			"type": "view",
+			"path": "datax/dashboard"
+		},
+		"依赖": {
+			"acl": [ "luci-app-datax" ],
+			"uci": { "datax": true }
+		}
+	}
+}
