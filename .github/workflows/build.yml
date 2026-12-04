@@ -1,0 +1,95 @@
+name: DataX CI and APK build
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      sdk_url:
+        description: "URL of the matching NoobWRT/OpenWrt SDK archive (optional)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate source
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate JSON and package files
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          for path in Path("root").rglob("*.json"):
+              json.loads(path.read_text())
+              print("JSON OK:", path)
+          required = [
+              Path("Makefile"),
+              Path("root/etc/config/datax"),
+              Path("root/usr/libexec/datax"),
+              Path("root/usr/share/luci/menu.d/luci-app-datax.json"),
+              Path("root/usr/share/rpcd/acl.d/luci-app-datax.json"),
+              Path("root/www/luci-static/resources/view/datax/dashboard.js"),
+          ]
+          missing = [str(p) for p in required if not p.is_file()]
+          if missing:
+              raise SystemExit("Missing required files: " + ", ".join(missing))
+          PY
+      - name: Check backend shell syntax
+        run: sh -n root/usr/libexec/datax
+      - name: Check JavaScript syntax
+        run: |
+          node --check root/www/luci-static/resources/view/datax/dashboard.js
+      - name: Check executable bit
+        run: test -x root/usr/libexec/datax
+
+  build-apk:
+    name: Build target APK
+    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.sdk_url != '') || vars.DATAX_SDK_URL != '' }}
+    runs-on: ubuntu-latest
+    needs: validate
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select SDK URL
+        id: sdk
+        env:
+          INPUT_URL: ${{ inputs.sdk_url }}
+          REPO_URL: ${{ vars.DATAX_SDK_URL }}
+        run: |
+          URL="$INPUT_URL"
+          if [ -z "$URL" ]; then URL="$REPO_URL"; fi
+          if [ -z "$URL" ]; then
+            echo "No SDK URL supplied" >&2
+            exit 1
+          fi
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+      - name: Download and unpack SDK
+        env:
+          SDK_URL: ${{ steps.sdk.outputs.url }}
+        run: |
+          mkdir sdk-unpack
+          curl -fL "$SDK_URL" -o sdk.tar
+          tar -xf sdk.tar -C sdk-unpack
+          SDK_ROOT="$(find "$PWD/sdk-unpack" -path '*/include/rules.mk' -print -quit | sed 's#/include/rules.mk$##')"
+          if [ -z "$SDK_ROOT" ]; then
+            echo "Could not locate SDK root (include/rules.mk missing)." >&2
+            exit 1
+          fi
+          echo "SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+      - name: Build DataX package
+        run: |
+          mkdir -p "$SDK_ROOT/package/luci-app-datax"
+          cp -a Makefile root "$SDK_ROOT/package/luci-app-datax/"
+          make -C "$SDK_ROOT" package/luci-app-datax/compile V=s
+      - name: Publish APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: luci-app-datax-apk
+          path: ${{ env.SDK_ROOT }}/bin/packages/**/*.apk
+          if-no-files-found: error
+          retention-days: 30
