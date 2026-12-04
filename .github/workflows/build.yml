@@ -80,18 +80,27 @@ jobs:
           fi
           echo "Detected SDK root: $SDK_ROOT"
           echo "SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
-      - name: Install LuCI feed packages
+      - name: Install package and LuCI feed packages
         run: |
           cd "$SDK_ROOT"
-          ./scripts/feeds update luci
+          ./scripts/feeds update packages luci
+          ./scripts/feeds install -a -p packages
           ./scripts/feeds install -p luci luci-base
+      - name: Restore core Lua and ucode package sources
+        run: |
+          curl -fL https://github.com/openwrt/openwrt/archive/refs/tags/v25.12.5.tar.gz -o openwrt-source.tar.gz
+          mkdir openwrt-source
+          tar -xzf openwrt-source.tar.gz -C openwrt-source --strip-components=1
+          mkdir -p "$SDK_ROOT/package/utils"
+          cp -a openwrt-source/package/utils/lua "$SDK_ROOT/package/utils/"
+          cp -a openwrt-source/package/utils/ucode "$SDK_ROOT/package/utils/"
       - name: Build DataX package
         run: |
           export TERM=xterm
           mkdir -p "$SDK_ROOT/package/luci-app-datax"
           cp -a Makefile root "$SDK_ROOT/package/luci-app-datax/"
           make -C "$SDK_ROOT" defconfig
-          # LuCI's lucihttp bindings need Lua and ucode development headers staged first.
+          # Restore matching OpenWrt 25.12.5 core sources so LuCI's Lua/ucode headers can be staged.
           make -C "$SDK_ROOT" package/utils/lua/compile V=s
           make -C "$SDK_ROOT" package/utils/ucode/compile V=s
           make -C "$SDK_ROOT" package/luci-app-datax/compile V=s
