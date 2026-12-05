@@ -101,6 +101,7 @@ jobs:
           cp -a openwrt-source/package/libs/libubox "$SDK_ROOT/package/libs/"
           mkdir -p "$SDK_ROOT/package/system"
           cp -a openwrt-source/package/system/ubus "$SDK_ROOT/package/system/"
+          cp -a openwrt-source/package/system/uci "$SDK_ROOT/package/system/"
       - name: Build DataX package
         run: |
           export TERM=xterm
@@ -116,6 +117,7 @@ jobs:
           # Stage libubox and ubus development headers required by ucode's ubus module.
           make -C "$SDK_ROOT" package/libs/libubox/compile V=s
           make -C "$SDK_ROOT" package/system/ubus/compile V=s
+          make -C "$SDK_ROOT" package/system/uci/compile V=s
           make -C "$SDK_ROOT" package/utils/ucode/compile V=s
           make -C "$SDK_ROOT" package/luci-app-datax/compile V=s
       - name: Publish APK artifact
