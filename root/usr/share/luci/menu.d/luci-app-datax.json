@@ -1,5 +1,5 @@
 {
-	"admin/status/datax": {
+	"admin/services/datax": {
 		"title": "DataX",
 		"order": 90,
 		"action": {
