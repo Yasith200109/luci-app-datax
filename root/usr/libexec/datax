@@ -2,6 +2,9 @@
 # DataX fixed-operation backend. No arbitrary command execution.
 set -eu
 
+# OpenWrt's functions.sh references this during shell initialization.
+# Define it for direct rpcd/backend execution where it may be unset.
+: "${IPKG_INSTROOT:=}"
 . /lib/functions.sh
 config_load datax
 config_get WAN_IFACE main wan_interface 'wwan0'
