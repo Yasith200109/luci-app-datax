@@ -100,6 +100,8 @@ jobs:
           cp -a openwrt-source/package/libs/libmd "$SDK_ROOT/package/libs/"
           cp -a openwrt-source/package/libs/libnl-tiny "$SDK_ROOT/package/libs/"
           cp -a openwrt-source/package/libs/libubox "$SDK_ROOT/package/libs/"
+          mkdir -p "$SDK_ROOT/package/network/utils"
+          cp -a openwrt-source/package/network/utils/iwinfo "$SDK_ROOT/package/network/utils/"
           mkdir -p "$SDK_ROOT/package/system"
           cp -a openwrt-source/package/system/ubus "$SDK_ROOT/package/system/"
           cp -a openwrt-source/package/system/uci "$SDK_ROOT/package/system/"
@@ -120,6 +122,7 @@ jobs:
           make -C "$SDK_ROOT" package/system/ubus/compile V=s
           make -C "$SDK_ROOT" package/system/uci/compile V=s
           make -C "$SDK_ROOT" package/libs/libnl-tiny/compile V=s
+          make -C "$SDK_ROOT" package/network/utils/iwinfo/compile V=s
           make -C "$SDK_ROOT" package/utils/ucode/compile V=s
           make -C "$SDK_ROOT" package/luci-app-datax/compile V=s
       - name: Publish APK artifact
